@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import ProductCard from "../ProductCard/ProductCard";
 import ProductFilters from "../ProductFilters/ProductFilters";
 import "./ProductList.css";
@@ -8,7 +8,7 @@ interface ProductListProps {
   products: Product[];
 }
 
-// VERSIÓN SIN OPTIMIZAR - Demuestra los 3 problemas de rendimiento
+// VERSIÓN OPTIMIZADA - Soluciona los 3 problemas con useMemo, useCallback y React.memo
 function ProductList({ products }: ProductListProps) {
   const [filters, setFilters] = useState<FilterOptions>({
     category: "Todos",
@@ -19,12 +19,9 @@ function ProductList({ products }: ProductListProps) {
 
   const [cart, setCart] = useState<Record<string, number>>({});
 
-  //PROBLEMA 1: Esta función se ejecuta en CADA render
-  // Incluso cuando los filtros no han cambiado
-  const filterProducts = (
-    products: Product[],
-    filters: FilterOptions,
-  ): Product[] => {
+  // SOLUCIÓN PROBLEMA 1: useMemo para cachear el resultado del filtrado
+  // Solo se recalcula cuando products o filters cambian
+  const filteredProducts = useMemo(() => {
     console.log("[ProductList] Filtrando productos... (operación costosa)");
 
     return products.filter((product) => {
@@ -38,32 +35,42 @@ function ProductList({ products }: ProductListProps) {
 
       return matchesCategory && matchesPrice && matchesSearch;
     });
-  };
+  }, [products, filters]);
 
-  const filteredProducts = filterProducts(products, filters);
-
-  // PROBLEMA 2: Nueva función en cada render
-  // Cuando ProductList se re-renderiza (ej: cambio de filtros o carrito),
-  // se crea una nueva referencia de handleAddToCart.
-  // Esto provoca que TODOS los ProductCard se re-rendericen
-  // porque reciben una prop diferente (aunque funcionalmente sea igual)
-  // AHORA SÍ puedes verlo: al añadir al carrito, TODOS los ProductCard se re-renderizan
-  // Abre React Scan y haz click en "Añadir" - verás que TODOS se iluminan
-  const handleAddToCart = (productId: string) => {
+  // SOLUCIÓN PROBLEMA 2: useCallback para mantener la misma referencia de función
+  // Solo se crea una nueva función si las dependencias cambian (en este caso, ninguna)
+  // Ahora ProductCard memoizado NO se re-renderiza innecesariamente
+  const handleAddToCart = useCallback((productId: string) => {
     console.log(`[ProductList] Añadiendo producto ${productId} al carrito`);
     setCart((prevCart) => ({
       ...prevCart,
       [productId]: (prevCart[productId] || 0) + 1,
     }));
-  };
+  }, []); // Sin dependencias porque usa setCart con función updater
 
-  // PROBLEMA 3: Nueva función en cada render
-  // Provoca re-render de ProductFilters innecesariamente
-  const handleFilterChange = (newFilters: FilterOptions) => {
-    setFilters(newFilters);
-  };
+  // SOLUCIÓN PROBLEMA 3: useCallback para handleFilterChange
+  // Evita re-renders innecesarios de ProductFilters
+  // Además, solo actualiza el estado si los filtros realmente cambiaron
+  const handleFilterChange = useCallback((newFilters: FilterOptions) => {
+    setFilters((prevFilters) => {
+      // Comparación superficial: solo actualiza si algo cambió
+      if (
+        prevFilters.category === newFilters.category &&
+        prevFilters.minPrice === newFilters.minPrice &&
+        prevFilters.maxPrice === newFilters.maxPrice &&
+        prevFilters.searchTerm === newFilters.searchTerm
+      ) {
+        return prevFilters; // No hay cambios, retorna el mismo objeto
+      }
+      return newFilters; // Hay cambios, actualiza
+    });
+  }, []); // Sin dependencias porque setFilters es estable
 
-  const totalItems = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+  // useMemo para cachear el cálculo del total
+  const totalItems = useMemo(
+    () => Object.values(cart).reduce((sum, qty) => sum + qty, 0),
+    [cart],
+  );
 
   return (
     <div className="product-list">
@@ -76,7 +83,7 @@ function ProductList({ products }: ProductListProps) {
         </div>
         {totalItems > 0 && (
           <div className="product-list__cart">
-            Carrito: {totalItems} {totalItems === 1 ? "item" : "items"}
+            🛒 Carrito: {totalItems} {totalItems === 1 ? "item" : "items"}
           </div>
         )}
       </div>
