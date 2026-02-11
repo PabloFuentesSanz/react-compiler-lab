@@ -1,197 +1,199 @@
+*[English](README.md) ∙ [Español](README.es.md)*
+
 # React Compiler Lab 🧪
 
-> Laboratorio práctico para entender cómo funciona React Compiler y compararlo con las técnicas de optimización manual.
+> Practical laboratory to understand how React Compiler works and compare it with manual optimization techniques.
 
-## 🎯 Objetivo
+## 🎯 Objective
 
-Demostrar de forma práctica las diferencias entre:
-- ❌ Código sin optimizar
-- ✅ Optimización manual (useMemo/useCallback/React.memo)
-- 🤖 React Compiler básico
-- ⚡ React Compiler + Arquitectura optimizada
+Demonstrate in a practical way the differences between:
+- ❌ Unoptimized code
+- ✅ Manual optimization (useMemo/useCallback/React.memo)
+- 🤖 Basic React Compiler
+- ⚡ React Compiler + Optimized Architecture
 
-## 🚀 Inicio Rápido
+## 🚀 Quick Start
 
 ```bash
-# Clonar el repositorio
+# Clone the repository
 git clone https://github.com/PabloFuentesSanz/react-compiler-lab.git
 cd react-compiler-lab
 
-# Instalar dependencias
+# Install dependencies
 npm install
 
-# Ejecutar el proyecto
+# Run the project
 npm run dev
 
-# En otra terminal, ejecutar React Scan
+# In another terminal, run React Scan
 npx react-scan localhost:5173
 ```
 
-## 📊 Las 4 Ramas del Experimento
+## 📊 The 4 Experiment Branches
 
-### [Rama 1: Sin Optimizar](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-1-sin-optimizar)
-**Baseline - El problema**
+### [Branch 1: Unoptimized](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-1-sin-optimizar)
+**Baseline - The Problem**
 
-- ❌ Sin memoización
-- ❌ Re-renders en cascada
-- ❌ Filtrado se ejecuta en cada render
-- 📈 **Duración:** ~15.9ms
+- ❌ No memoization
+- ❌ Cascading re-renders
+- ❌ Filtering executes on every render
+- 📈 **Duration:** ~15.9ms
 
-**Qué verás:**
-- Todos los componentes se re-renderizan al cambiar cualquier filtro
-- Al añadir al carrito, toda la lista se actualiza
-- React Scan muestra todo en rojo
+**What you'll see:**
+- All components re-render when any filter changes
+- When adding to cart, the entire list updates
+- React Scan shows everything in red
 
-### [Rama 2: Optimización Manual](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-2-optimizacion-manual)
-**La solución "legacy"**
+### [Branch 2: Manual Optimization](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-2-optimizacion-manual)
+**The "Legacy" Solution**
 
-- ✅ `useMemo` para filtrado de productos
-- ✅ `useCallback` para callbacks estables
-- ✅ `React.memo` en componentes hijos
-- ✅ Comparación de filtros para evitar actualizaciones innecesarias
-- 📈 **Duración:** ~1.6ms
+- ✅ `useMemo` for product filtering
+- ✅ `useCallback` for stable callbacks
+- ✅ `React.memo` on child components
+- ✅ Filter comparison to avoid unnecessary updates
+- 📈 **Duration:** ~1.6ms
 
-**Qué verás:**
-- Solo se re-renderiza lo que realmente cambió
-- React Scan muestra renders mínimos
-- Código más verboso pero máximo control
+**What you'll see:**
+- Only what actually changed re-renders
+- React Scan shows minimal renders
+- More verbose code but maximum control
 
-**Código clave:**
+**Key code:**
 ```tsx
-// Filtrado memoizado
+// Memoized filtering
 const filteredProducts = useMemo(() => {
   return products.filter(/* ... */);
 }, [products, filters]);
 
-// Callback estable
+// Stable callback
 const handleAddToCart = useCallback((productId: string) => {
   setCart(prev => ({ ...prev, [productId]: (prev[productId] || 0) + 1 }));
 }, []);
 
-// Componente memoizado
+// Memoized component
 export default memo(ProductCard);
 ```
 
-### [Rama 3: React Compiler Básico](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-3-react-compiler)
-**Primera aproximación - Limitaciones**
+### [Branch 3: Basic React Compiler](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-3-react-compiler)
+**First Approach - Limitations**
 
-- 🤖 React Compiler habilitado
-- ⚠️ Código sin optimizaciones manuales
-- ⚠️ Pero... no funciona tan bien como esperábamos
-- 📈 **Duración:** ~2.5ms
+- 🤖 React Compiler enabled
+- ⚠️ Code without manual optimizations
+- ⚠️ But... doesn't work as well as expected
+- 📈 **Duration:** ~2.5ms
 
-**Qué aprendimos:**
-- React Compiler **SÍ optimiza** (DevTools muestra "Memo ✨")
-- Pero es **más conservador** que las optimizaciones manuales
-- Necesita código "puro" y referencias estables
-- No es magia: requiere buena arquitectura
+**What we learned:**
+- React Compiler **DOES optimize** (DevTools shows "Memo ✨")
+- But it's **more conservative** than manual optimizations
+- Needs "pure" code and stable references
+- Not magic: requires good architecture
 
-**Por qué no funciona perfecto:**
-- Estado de filtros y carrito en el mismo componente
-- Callbacks creados en cada render
-- Falta de separación de responsabilidades
+**Why it doesn't work perfectly:**
+- Filter and cart state in the same component
+- Callbacks created on every render
+- Lack of separation of concerns
 
-### [Rama 4: React Compiler + Arquitectura](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-4-compiler-arquitectura) ⭐
-**La solución ideal**
+### [Branch 4: React Compiler + Architecture](https://github.com/PabloFuentesSanz/react-compiler-lab/tree/rama-4-compiler-arquitectura) ⭐
+**The Ideal Solution**
 
-- ⚡ React Compiler habilitado
-- ⚡ Arquitectura optimizada para el compilador
-- ⚡ Código más simple que rama-2
-- 📈 **Duración:** ~1.7ms
+- ⚡ React Compiler enabled
+- ⚡ Architecture optimized for the compiler
+- ⚡ Simpler code than branch-2
+- 📈 **Duration:** ~1.7ms
 
-**Cambios arquitectónicos clave:**
+**Key architectural changes:**
 
-1. **Función pura externa**
+1. **External pure function**
 ```tsx
-// Fuera del componente - React Compiler la ama
+// Outside the component - React Compiler loves it
 const filterProducts = (products, filters) => {
   return products.filter(/* ... */);
 };
 ```
 
-2. **Pasar setters directamente**
+2. **Pass setters directly**
 ```tsx
-// ❌ Antes: callback wrapper
+// ❌ Before: callback wrapper
 const handleAddToCart = useCallback((id) => setCart(/*...*/), []);
 
-// ✅ Ahora: setter directo (100% estable)
+// ✅ Now: direct setter (100% stable)
 <ProductCard setCart={setCart} />
 ```
 
-3. **Componente CartHeader separado**
+3. **Separate CartHeader component**
 ```tsx
-// Aísla el estado del carrito
+// Isolates cart state
 <CartHeader count={totalItems} />
 ```
 
-4. **Sin hooks de optimización manual**
+4. **No manual optimization hooks**
 ```tsx
-// ❌ No necesario
+// ❌ Not needed
 const totalItems = useMemo(() => /*...*/, [cart]);
 
-// ✅ React Compiler lo optimiza automáticamente
+// ✅ React Compiler optimizes it automatically
 const totalItems = Object.values(cart).reduce(/*...*/);
 ```
 
-**Resultado:**
-- Rendimiento casi idéntico a rama-2
-- Código más simple y mantenible
-- Sin `useMemo`/`useCallback`/`React.memo`
+**Result:**
+- Performance almost identical to branch-2
+- Simpler and more maintainable code
+- No `useMemo`/`useCallback`/`React.memo`
 
-## 🔍 Herramientas de Análisis
+## 🔍 Analysis Tools
 
 ### React Scan
 ```bash
 npx react-scan localhost:5173
 ```
-Visualiza re-renders en tiempo real.
+Visualize re-renders in real-time.
 
 ### React DevTools Profiler
-1. Abrir DevTools → Profiler
-2. Iniciar grabación
-3. Realizar acciones (filtrar, añadir al carrito)
-4. Analizar flamegraph
+1. Open DevTools → Profiler
+2. Start recording
+3. Perform actions (filter, add to cart)
+4. Analyze flamegraph
 
 ### React Compiler Healthcheck
 ```bash
 npx react-compiler-healthcheck
 ```
-Verifica compatibilidad de tu proyecto.
+Verify your project's compatibility.
 
-## 📈 Comparativa de Resultados
+## 📈 Results Comparison
 
-| Rama | Duración | Re-renders | Código | Mantenibilidad |
-|------|----------|------------|--------|----------------|
-| 1. Sin optimizar | ~15.9ms | Todos | Simple | ⭐⭐⭐⭐⭐ |
-| 2. Manual | ~1.6ms | Mínimos | Verboso | ⭐⭐⭐ |
-| 3. Compiler básico | ~2.5ms | Algunos | Simple | ⭐⭐⭐⭐ |
-| 4. Compiler + Arq | ~1.7ms | Mínimos | Simple | ⭐⭐⭐⭐⭐ |
+| Branch | Duration | Re-renders | Code | Maintainability |
+|--------|----------|------------|------|-----------------|
+| 1. Unoptimized | ~15.9ms | All | Simple | ⭐⭐⭐⭐⭐ |
+| 2. Manual | ~1.6ms | Minimal | Verbose | ⭐⭐⭐ |
+| 3. Basic Compiler | ~2.5ms | Some | Simple | ⭐⭐⭐⭐ |
+| 4. Compiler + Arch | ~1.7ms | Minimal | Simple | ⭐⭐⭐⭐⭐ |
 
-## 🎓 Lecciones Aprendidas
+## 🎓 Lessons Learned
 
-### ✅ React Compiler funciona, pero...
-- No es magia automática
-- Requiere código puro y buena arquitectura
-- Es más conservador que optimizaciones manuales
+### ✅ React Compiler works, but...
+- It's not automatic magic
+- Requires pure code and good architecture
+- More conservative than manual optimizations
 
-### ✅ La arquitectura importa más que nunca
-- Separar estados independientes
-- Usar referencias estables (setters directos)
-- Funciones puras fuera de componentes
+### ✅ Architecture matters more than ever
+- Separate independent states
+- Use stable references (direct setters)
+- Pure functions outside components
 
-### ✅ Cuándo usar cada enfoque
+### ✅ When to use each approach
 
-**Usa optimización manual (rama-2) si:**
-- Necesitas control total
-- Tienes código legacy complejo
-- El equipo domina useMemo/useCallback
+**Use manual optimization (branch-2) if:**
+- You need total control
+- You have complex legacy code
+- Team masters useMemo/useCallback
 
-**Usa React Compiler (rama-4) si:**
-- Proyecto nuevo o refactorizable
-- Equipo con buenas prácticas de arquitectura
-- Quieres código más simple y mantenible
+**Use React Compiler (branch-4) if:**
+- New or refactorable project
+- Team with good architectural practices
+- You want simpler and more maintainable code
 
-## 🛠️ Tecnologías
+## 🛠️ Technologies
 
 - React 19.2
 - TypeScript
@@ -199,18 +201,18 @@ Verifica compatibilidad de tu proyecto.
 - React Compiler 1.0
 - React Scan
 
-## 📚 Recursos
+## 📚 Resources
 
-- [Documentación React Compiler](https://react.dev/learn/react-compiler)
-- [Reglas de React](https://react.dev/reference/rules)
+- [React Compiler Documentation](https://react.dev/learn/react-compiler)
+- [React Rules](https://react.dev/reference/rules)
 - [React Scan](https://github.com/aidenybai/react-scan)
-- [Artículo completo](https://tu-blog.com) (próximamente)
+- [Full Article](https://your-blog.com) (coming soon)
 
-## 👤 Autor
+## 👤 Author
 
 **Pablo Fuentes**  
 Frontend Engineer @ Mercadona Tech
 
 ---
 
-⭐ Si este proyecto te ayudó a entender React Compiler, ¡dale una estrella!
+⭐ If this project helped you understand React Compiler, give it a star!
