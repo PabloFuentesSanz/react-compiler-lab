@@ -1,4 +1,3 @@
-import { memo } from "react";
 import type { Category, FilterOptions } from "../../types/Product";
 import "./ProductFilters.css";
 
@@ -17,7 +16,7 @@ const CATEGORIES: Array<Category | "Todos"> = [
   "Limpieza",
 ];
 
-// CON React.memo - Solo se re-renderiza si filters u onFilterChange cambian
+// React Compiler se encarga de la memoización automáticamente
 function ProductFilters({ filters, onFilterChange }: ProductFiltersProps) {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onFilterChange({
@@ -64,5 +63,4 @@ function ProductFilters({ filters, onFilterChange }: ProductFiltersProps) {
   );
 }
 
-// Exportar con React.memo para memoización
-export default memo(ProductFilters);
+export default ProductFilters;

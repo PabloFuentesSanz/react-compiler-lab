@@ -1,4 +1,3 @@
-import { memo } from "react";
 import type { Product } from "../../types/Product";
 import "./ProductCard.css";
 
@@ -7,8 +6,8 @@ interface ProductCardProps {
   onAddToCart: (productId: string) => void;
 }
 
-// CON React.memo - Solo se re-renderiza si sus props cambian
-// Esto evita re-renderizados innecesarios cuando el padre se actualiza
+// React Compiler se encarga de la memoización automáticamente
+// Ya no necesitamos React.memo manual
 function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <article className="product-card">
@@ -38,5 +37,4 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
   );
 }
 
-// Exportar con React.memo para memoización
-export default memo(ProductCard);
+export default ProductCard;

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState } from "react";
 import ProductCard from "../ProductCard/ProductCard";
 import ProductFilters from "../ProductFilters/ProductFilters";
 import "./ProductList.css";
@@ -8,7 +8,8 @@ interface ProductListProps {
   products: Product[];
 }
 
-// VERSIÓN OPTIMIZADA - Soluciona los 3 problemas con useMemo, useCallback y React.memo
+// VERSIÓN CON REACT COMPILER - Memoización automática sin hooks manuales
+// React Compiler optimiza automáticamente sin necesidad de useMemo/useCallback/React.memo
 function ProductList({ products }: ProductListProps) {
   const [filters, setFilters] = useState<FilterOptions>({
     category: "Todos",
@@ -19,39 +20,34 @@ function ProductList({ products }: ProductListProps) {
 
   const [cart, setCart] = useState<Record<string, number>>({});
 
-  // SOLUCIÓN PROBLEMA 1: useMemo para cachear el resultado del filtrado
+  // React Compiler memoiza automáticamente este cálculo
   // Solo se recalcula cuando products o filters cambian
-  const filteredProducts = useMemo(() => {
-    console.log("[ProductList] Filtrando productos... (operación costosa)");
+  console.log("[ProductList] Filtrando productos... (operación costosa)");
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory =
+      filters.category === "Todos" || product.category === filters.category;
+    const matchesPrice =
+      product.price >= filters.minPrice && product.price <= filters.maxPrice;
+    const matchesSearch =
+      filters.searchTerm === "" ||
+      product.name.toLowerCase().includes(filters.searchTerm.toLowerCase());
 
-    return products.filter((product) => {
-      const matchesCategory =
-        filters.category === "Todos" || product.category === filters.category;
-      const matchesPrice =
-        product.price >= filters.minPrice && product.price <= filters.maxPrice;
-      const matchesSearch =
-        filters.searchTerm === "" ||
-        product.name.toLowerCase().includes(filters.searchTerm.toLowerCase());
+    return matchesCategory && matchesPrice && matchesSearch;
+  });
 
-      return matchesCategory && matchesPrice && matchesSearch;
-    });
-  }, [products, filters]);
-
-  // SOLUCIÓN PROBLEMA 2: useCallback para mantener la misma referencia de función
-  // Solo se crea una nueva función si las dependencias cambian (en este caso, ninguna)
-  // Ahora ProductCard memoizado NO se re-renderiza innecesariamente
-  const handleAddToCart = useCallback((productId: string) => {
+  // React Compiler memoiza automáticamente esta función
+  // Mantiene referencia estable sin useCallback
+  const handleAddToCart = (productId: string) => {
     console.log(`[ProductList] Añadiendo producto ${productId} al carrito`);
     setCart((prevCart) => ({
       ...prevCart,
       [productId]: (prevCart[productId] || 0) + 1,
     }));
-  }, []); // Sin dependencias porque usa setCart con función updater
+  };
 
-  // SOLUCIÓN PROBLEMA 3: useCallback para handleFilterChange
-  // Evita re-renders innecesarios de ProductFilters
-  // Además, solo actualiza el estado si los filtros realmente cambiaron
-  const handleFilterChange = useCallback((newFilters: FilterOptions) => {
+  // React Compiler memoiza automáticamente esta función
+  // Mantenemos la comparación de filtros (es lógica de negocio, no optimización)
+  const handleFilterChange = (newFilters: FilterOptions) => {
     setFilters((prevFilters) => {
       // Comparación superficial: solo actualiza si algo cambió
       if (
@@ -64,13 +60,10 @@ function ProductList({ products }: ProductListProps) {
       }
       return newFilters; // Hay cambios, actualiza
     });
-  }, []); // Sin dependencias porque setFilters es estable
+  };
 
-  // useMemo para cachear el cálculo del total
-  const totalItems = useMemo(
-    () => Object.values(cart).reduce((sum, qty) => sum + qty, 0),
-    [cart],
-  );
+  // React Compiler memoiza automáticamente este cálculo
+  const totalItems = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
 
   return (
     <div className="product-list">
