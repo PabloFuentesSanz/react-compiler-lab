@@ -3,12 +3,20 @@ import "./ProductCard.css";
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (productId: string) => void;
+  setCart: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 }
 
-// React Compiler se encarga de la memoización automáticamente
-// Ya no necesitamos React.memo manual
-function ProductCard({ product, onAddToCart }: ProductCardProps) {
+// React Compiler optimiza este componente automáticamente
+// Al recibir setCart (referencia estable), el compilador puede memoizar perfectamente
+function ProductCard({ product, setCart }: ProductCardProps) {
+  const handleClick = () => {
+    console.log(`[ProductCard] Añadiendo producto ${product.id} al carrito`);
+    setCart((prevCart) => ({
+      ...prevCart,
+      [product.id]: (prevCart[product.id] || 0) + 1,
+    }));
+  };
+
   return (
     <article className="product-card">
       <div className="product-card__image-container">
@@ -25,10 +33,7 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
           <span className="product-card__price">
             {product.price.toFixed(2)}€
           </span>
-          <button
-            className="product-card__button"
-            onClick={() => onAddToCart(product.id)}
-          >
+          <button className="product-card__button" onClick={handleClick}>
             Añadir
           </button>
         </div>
