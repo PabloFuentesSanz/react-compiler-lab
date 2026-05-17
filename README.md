@@ -1,3 +1,6 @@
+[Read the full article here
+](http://localhost:5173/articles/why-i-deleted-my-usememos)
+
 *[English](README.md) ∙ [Español](README.es.md)*
 
 # React Compiler Lab 🧪
